@@ -1,0 +1,21 @@
+## Problem
+
+Choosing a concert means checking ticket sites, group chats, and maps separately. I wanted one app that answers “what live music should I go to?” from taste, friends, and distance, and that says why.
+
+## What I built
+
+Encore is a React Native app built with Expo. It has Home, Discover, Friends, Activity, and Profile, plus pages for a concert, an artist, a venue, and a person. It links out to ticket providers. It does not sell tickets.
+
+## How it works
+
+Concerts are ingested on a server, never inside the app, through a swappable provider. Ticketmaster is used when a key is set. Otherwise a demo catalog covers Philadelphia, New York, and Washington, DC, with dates that start from the day the catalog is loaded.
+
+Postgres resolves each venue and artist, upserts the event, and lets one bad event fail on its own. Events are deduped on provider and event id, so running ingestion again does not create duplicates.
+
+Row level security makes the catalog readable by everyone. A signed-in user can edit only their own profile, favorites, and follows. Plans and ratings are visible to the owner and to people who follow them. The service-role key stays on the server.
+
+Home ranks upcoming shows with a fixed score: artist 35%, genre 20%, friends attending 20%, distance 10%, venue 5%, price 5%, and past behavior 5%. Every percent on screen has a specific reason.
+
+## What I learned
+
+A score is useful only if someone can check it. Putting the reasons next to the weights made the ranking something a person can disagree with. Keeping ingestion and the service-role key off the client was the other half: the app never needed a secret to feel finished.

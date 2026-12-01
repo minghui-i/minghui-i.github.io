@@ -1,0 +1,21 @@
+## Problem
+
+Handwritten math is fast to write and slow to share. I wanted to sketch on an iPad or with a mouse and get a typeset PDF, without a model that solves or rewrites the math.
+
+## What I built
+
+Ink2TeX is a three-pane web app: a handwriting canvas, a LaTeX editor, and a PDF preview. Compile transcribes new ink, inserts the LaTeX into the document, and compiles it with Tectonic. The same document stays in the browser between sessions.
+
+## How it works
+
+Recognition uses Gemini by default. If a request is overloaded, rate limited, or slower than 25 seconds, the app tries each fallback model once and does not bill the failed attempts. When both a Gemini key and an OpenAI key are set, Gemini is used. Without a key, the app still runs and returns a mock transcription.
+
+Before an image is sent, its SHA-256 is checked against a browser cache and then a server cache, so identical handwriting is not sent twice. The transcription is wrapped in math mode and inserted at the cursor. Tectonic then compiles the full document, and pdf.js renders the PDF. Errors are marked on the line that caused them.
+
+The compile route rejects file-reading TeX commands and the primitives that can be used to build them. In Docker, Tectonic runs in its own container with a read-only filesystem, no Linux capabilities, and CPU, memory, and PID limits. Its environment has no secrets.
+
+Terraform creates the EC2 host, the container registry, and the Secrets Manager secret. GitHub Actions runs the tests, pushes the images, and deploys over SSH.
+
+## What I learned
+
+A deny-list is not a sandbox. Isolating the compiler process mattered more than trying to name every dangerous TeX primitive. The model path had the same shape: one timeout and a short fallback list handled overloaded models without charging for attempts that failed.

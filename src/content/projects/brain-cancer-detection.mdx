@@ -1,0 +1,17 @@
+## Problem
+
+The boundary of a tumor is often the part of a scan a classifier should look at, and raw pixels bury it. I wanted to know whether an edge image, on its own, was enough for a convolutional network to separate cancerous tissue from the rest, and whether that beat the same network on the original images.
+
+## What I built
+
+With a research group at George Mason University and the Governor’s School at Innovation Park, I trained CNN classifiers on brain scans after Canny edge detection. The notebook that loads the saved models is on GitHub.
+
+## How it works
+
+Each image is blurred, then passed through OpenCV’s Canny detector. The low and high thresholds are 10 and 50, and they live in one function so the group can rerun the same preprocessing. The edge map, not the original scan, is what the network sees.
+
+The model is a small PyTorch CNN: stacked convolutions, pooling, and a linear classifier. Evaluation uses accuracy, a confusion matrix, and a classification report against a baseline that skips the edge step.
+
+## What I learned
+
+Edges are a strong prior for this kind of scan, and they also throw away texture the model might have used. The result that mattered was the comparison with the baseline, not a single accuracy number. Leading the group meant the preprocessing had to be something everyone could rerun, which is why the detector and its thresholds are one function.
