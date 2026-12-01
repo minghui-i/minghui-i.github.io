@@ -15,4 +15,4 @@ Open http://localhost:3000.
 
 ## Deploy
 
-Pushes to `main` publish `out/` to GitHub Pages at https://minghui-i.github.io. In the repository settings, Pages source is GitHub Actions.
+A push to `main` publishes `out/` to GitHub Pages at https://minghui-i.github.io. In the repository settings, Pages source is GitHub Actions.
